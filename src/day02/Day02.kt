@@ -30,34 +30,18 @@ fun main() {
     }
 
     fun part2(program: String): Long {
-        val rearranged = program.toMutableList()
-        var position = 0
-
-        for (i in 0..<rearranged.lastIndex) {
-            val current = rearranged[i]
-            val relativePosition = position % length
-            val remaining = rearranged.subList(i, rearranged.size) // Include current!
-            val distances = waypoints.mapNotNull { waypoint ->
-                if (remaining.contains(waypoint)) {
-                    waypoint to nextDistance(relativePosition, waypoint)
-                } else {
-                    null
-                }
-            }
-            if (distances.isNotEmpty()) {
-                val max = distances.toList().maxBy { it.second }
-                position += max.second
-                if (max.first != current) {
-                    val j = remaining.indexOf(max.first) + i
-                    rearranged[j] = current
-                    rearranged[i] = max.first
-                }
-            } else {
-                position += nextDistance(relativePosition, rearranged[i])
+        val sorted = program.toList().sortedBy { color ->
+            when (color) {
+                'r' -> 10
+                'v' -> 20
+                'b' -> 30
+                'g' -> 40
+                'y' -> 50
+                'o' -> 60
+                else -> throw IllegalStateException("Unknown color $color")
             }
         }
-        val newProgram = rearranged.joinToString(separator = "")
-        return distanceOf(newProgram).toLong()
+        return distanceOf(sorted.joinToString(separator = "")).toLong()
     }
 
     check(part1("obbvb").also { println("1. Test Result: $it") } == 16L)
